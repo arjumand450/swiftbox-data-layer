@@ -1,49 +1,23 @@
-# SwiftBox Data Layer
+## Screens (Task 2)
 
-Offline data layer for the SwiftBox rider app: models, Hive storage and a sample data generator. No screens yet.
+| Screen | File | How to reach it |
+|---|---|---|
+| Parcel list | `lib/pages/parcel_list_page.dart` | Opens when the app starts |
+| Parcel detail | `lib/pages/parcel_detail_page.dart` | Tap a parcel in the list |
+| Delivery form | `lib/pages/delivery_form_page.dart` | Tap "Record delivery" on the detail screen |
 
-**All sample data is generated.** Names look like `Rider 001 (generated)` and `Recipient 014 (generated)`. Phones and addresses are placeholders. There is no real or personal data.
+- State is managed with Provider (`ParcelRepository`). Saving a delivery updates Hive and the list at once.
+- Each screen handles loading, empty and error states.
+- On first start the app fills Hive with generated sample parcels (no real data).
 
-## Data model
+### Validation rules
+- Delivery status is required.
+- "Delivered" needs a recipient name and a photo or signature placeholder.
+- Other outcomes need a note explaining why.
+- Name: 2 to 60 characters. Notes: up to 300 characters.
 
-| Model | Fields |
-|---|---|
-| Rider | id, name, phone, isGenerated |
-| Parcel | id, trackingCode, riderId, status, recipientLabel, addressLabel, createdAt, updatedAt, isGenerated |
-| DeliveryAttempt | id, parcelId, attemptedAt, outcome, note, isGenerated |
-| SyncQueueItem | id, entityType, entityId, action, payloadJson, createdAt, retryCount, status |
-
-- `ParcelStatus`: created, assigned, outForDelivery, delivered, failed, returned
-- `AttemptOutcome`: delivered, recipientAbsent, addressNotFound, refused
-- `SyncStatus`: pending, inProgress, failed, done
-
-```
-Rider 1---* Parcel 1---* DeliveryAttempt
-              \
-               * SyncQueueItem (entityType + entityId points to a parcel or attempt)
-```
-
-## Hive boxes
-
-| Box | Holds |
-|---|---|
-| `riders_v1` | riders, key = rider id |
-| `parcels_v1` | parcels, key = parcel id |
-| `attempts_v1` | delivery attempts |
-| `sync_queue_v1` | changes waiting to sync |
-| `meta` | `schemaVersion` |
-
-Boxes store JSON maps from `toJson()`. The `_v1` suffix allows a later `_v2` migration. Boxes are opened in `lib/storage/storage_service.dart`.
-
-## Architecture decision
-See [docs/ADR-001-local-first-hive-json.md](docs/ADR-001-local-first-hive-json.md).
-
-## Run the generator
-
-```
-flutter pub get
-dart run bin/generate_sample_data.dart
-```
-
-Optional counts: `dart run bin/generate_sample_data.dart 8 50` (8 riders, 50 parcels).
-It writes to the local `hive_data/` folder (ignored by git) and prints how many riders, parcels and attempts were saved. The random seed is fixed, so the data is the same each run.
+### Test steps
+1. Run `flutter run -t lib/main.dart`.
+2. Open a parcel, tap "Record delivery", save with empty fields and read the errors.
+3. Fill the form and save. The status changes in the list.
+4. Restart the app. The saved status is still there.
