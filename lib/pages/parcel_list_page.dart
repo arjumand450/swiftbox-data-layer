@@ -3,6 +3,7 @@ import 'package:provider/provider.dart';
 import '../models/parcel.dart';
 import '../repositories/parcel_repository.dart';
 import 'parcel_detail_page.dart';
+import 'sync_status_page.dart';
 
 class ParcelListPage extends StatelessWidget {
   const ParcelListPage({super.key});
@@ -67,7 +68,19 @@ class ParcelListPage extends StatelessWidget {
     }
 
     return Scaffold(
-      appBar: AppBar(title: const Text('My parcels')),
+            appBar: AppBar(
+        title: const Text('My parcels'),
+        actions: [
+          IconButton(
+            icon: const Icon(Icons.sync),
+            tooltip: 'Sync status',
+            onPressed: () => Navigator.push(
+              context,
+              MaterialPageRoute(builder: (_) => const SyncStatusPage()),
+            ),
+          ),
+        ],
+      ),
       body: body,
     );
   }
